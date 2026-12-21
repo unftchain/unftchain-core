@@ -1,0 +1,28 @@
+name: Validator CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  debian12:
+    name: Debian 12 amd64
+    runs-on: ubuntu-latest
+    container: debian:12
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential ca-certificates cmake git libboost-dev libevent-dev libsqlite3-dev ninja-build pkg-config python3
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DWITH_CCACHE=OFF -DWERROR=ON -DBUILD_VALIDATOR_TESTS=ON
+      - name: Build
+        run: cmake --build build --parallel 2 --target unftcoind unftcoin-cli validator_nft_tests
+      - name: Run validator tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Smoke test
+        run: bash contrib/validator/smoke.sh build/bin

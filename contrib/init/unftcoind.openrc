@@ -1,0 +1,93 @@
+#!/sbin/openrc-run
+
+# backward compatibility for existing gentoo layout 
+#
+if [ -d "/var/lib/unftcoin/.unftcoin" ]; then
+	UNFTCOIND_DEFAULT_DATADIR="/var/lib/unftcoin/.unftcoin"
+else
+	UNFTCOIND_DEFAULT_DATADIR="/var/lib/unftcoind"
+fi
+
+UNFTCOIND_CONFIGFILE=${UNFTCOIND_CONFIGFILE:-/etc/unftcoin/unftcoin.conf}
+UNFTCOIND_PIDDIR=${UNFTCOIND_PIDDIR:-/var/run/unftcoind}
+UNFTCOIND_PIDFILE=${UNFTCOIND_PIDFILE:-${UNFTCOIND_PIDDIR}/unftcoind.pid}
+UNFTCOIND_DATADIR=${UNFTCOIND_DATADIR:-${UNFTCOIND_DEFAULT_DATADIR}}
+UNFTCOIND_USER=${UNFTCOIND_USER:-${UNFTCOIN_USER:-unftcoin}}
+UNFTCOIND_GROUP=${UNFTCOIND_GROUP:-unftcoin}
+UNFTCOIND_BIN=${UNFTCOIND_BIN:-/usr/bin/unftcoind}
+UNFTCOIND_NICE=${UNFTCOIND_NICE:-${NICELEVEL:-0}}
+UNFTCOIND_OPTS="${UNFTCOIND_OPTS:-${UNFTCOIN_OPTS}}"
+
+name="Unftcoin Core Daemon"
+description="Unftcoin cryptocurrency P2P network daemon"
+
+command="/usr/bin/unftcoind"
+command_args="-pid=\"${UNFTCOIND_PIDFILE}\" \
+		-conf=\"${UNFTCOIND_CONFIGFILE}\" \
+		-datadir=\"${UNFTCOIND_DATADIR}\" \
+		-daemon \
+		${UNFTCOIND_OPTS}"
+
+required_files="${UNFTCOIND_CONFIGFILE}"
+start_stop_daemon_args="-u ${UNFTCOIND_USER} \
+			-N ${UNFTCOIND_NICE} -w 2000"
+pidfile="${UNFTCOIND_PIDFILE}"
+
+# The retry schedule to use when stopping the daemon. Could be either
+# a timeout in seconds or multiple signal/timeout pairs (like
+# "SIGKILL/180 SIGTERM/300")
+retry="${UNFTCOIND_SIGTERM_TIMEOUT}"
+
+depend() {
+	need localmount net
+}
+
+# verify
+# 1) that the datadir exists and is writable (or create it)
+# 2) that a directory for the pid exists and is writable
+# 3) ownership and permissions on the config file
+start_pre() {
+	checkpath \
+	-d \
+	--mode 0750 \
+	--owner "${UNFTCOIND_USER}:${UNFTCOIND_GROUP}" \
+	"${UNFTCOIND_DATADIR}"
+
+	checkpath \
+	-d \
+	--mode 0755 \
+	--owner "${UNFTCOIND_USER}:${UNFTCOIND_GROUP}" \
+	"${UNFTCOIND_PIDDIR}"
+
+	checkpath -f \
+	-o "${UNFTCOIND_USER}:${UNFTCOIND_GROUP}" \
+	-m 0660 \
+	"${UNFTCOIND_CONFIGFILE}"
+
+	checkconfig || return 1
+}
+
+checkconfig()
+{
+	if grep -qs '^rpcuser=' "${UNFTCOIND_CONFIGFILE}" && \
+		! grep -qs '^rpcpassword=' "${UNFTCOIND_CONFIGFILE}" ; then
+		eerror ""
+		eerror "ERROR: You must set a secure rpcpassword to run unftcoind."
+		eerror "The setting must appear in ${UNFTCOIND_CONFIGFILE}"
+		eerror ""
+		eerror "This password is security critical to securing wallets "
+		eerror "and must not be the same as the rpcuser setting."
+		eerror "You can generate a suitable random password using the following "
+		eerror "command from the shell:"
+		eerror ""
+		eerror "bash -c 'tr -dc a-zA-Z0-9 < /dev/urandom | head -c32 && echo'"
+		eerror ""
+		eerror "It is recommended that you also set alertnotify so you are "
+		eerror "notified of problems:"
+		eerror ""
+		eerror "ie: alertnotify=echo %%s | mail -s \"Unftcoin Alert\"" \
+			"admin@foo.com"
+		eerror ""
+		return 1
+	fi
+}

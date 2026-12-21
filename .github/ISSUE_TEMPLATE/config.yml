@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Unftcoin Core Security Policy
+    url: https://github.com/unftcoin/unftcoin/blob/master/SECURITY.md
+    about: View security policy
+  - name: Unftcoin Core Developers
+    url: https://core.unftchain.org
+    about: Unftcoin Core homepage

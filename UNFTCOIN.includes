@@ -1,0 +1,3 @@
+src/minisketch/include
+src/secp256k1/include
+src/univalue/include

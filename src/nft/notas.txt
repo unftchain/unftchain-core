@@ -1,0 +1,1 @@
+archivo nft_rpc.cpp -> movido a wallet/rpc

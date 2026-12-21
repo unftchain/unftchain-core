@@ -1,0 +1,149 @@
+// Like a phoenix reborn from ashes, UNFT rises from forgotten fairness.
+//
+// Inspired by the open-source spirit and technical architecture of Bitcoin.
+//
+// Copyright (c) 2025 The Utoshi Group
+// UNFT Phoenix — Fairness Reaches Us
+//
+// Distributed under the MIT software license, see the accompanying
+// file COPYING or http://www.opensource.org/licenses/mit-license.php.
+
+#ifndef UNFTCOIN_CRYPTO_COMMON_H
+#define UNFTCOIN_CRYPTO_COMMON_H
+
+#include <compat/endian.h>
+
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <type_traits>
+
+// ----------------------------
+// Byte type trait (C++17-safe)
+// ----------------------------
+template <typename B>
+struct is_byte_type : std::integral_constant<bool,
+    std::is_same<B, unsigned char>::value ||
+    std::is_same<B, std::byte>::value> {};
+
+// Helper macro para reducir ruido
+#define UNFT_REQUIRE_BYTE_TYPE(B) \
+    static_assert(is_byte_type<B>::value, "ByteType required")
+
+// ----------------------------
+// Little-endian readers
+// ----------------------------
+template <typename B>
+inline uint16_t ReadLE16(const B* ptr)
+{
+    UNFT_REQUIRE_BYTE_TYPE(B);
+    uint16_t x;
+    std::memcpy(&x, ptr, sizeof(x));
+    return le16toh_internal(x);
+}
+
+template <typename B>
+inline uint32_t ReadLE32(const B* ptr)
+{
+    UNFT_REQUIRE_BYTE_TYPE(B);
+    uint32_t x;
+    std::memcpy(&x, ptr, sizeof(x));
+    return le32toh_internal(x);
+}
+
+template <typename B>
+inline uint64_t ReadLE64(const B* ptr)
+{
+    UNFT_REQUIRE_BYTE_TYPE(B);
+    uint64_t x;
+    std::memcpy(&x, ptr, sizeof(x));
+    return le64toh_internal(x);
+}
+
+// ----------------------------
+// Little-endian writers
+// ----------------------------
+template <typename B>
+inline void WriteLE16(B* ptr, uint16_t x)
+{
+    UNFT_REQUIRE_BYTE_TYPE(B);
+    uint16_t v = htole16_internal(x);
+    std::memcpy(ptr, &v, sizeof(v));
+}
+
+template <typename B>
+inline void WriteLE32(B* ptr, uint32_t x)
+{
+    UNFT_REQUIRE_BYTE_TYPE(B);
+    uint32_t v = htole32_internal(x);
+    std::memcpy(ptr, &v, sizeof(v));
+}
+
+template <typename B>
+inline void WriteLE64(B* ptr, uint64_t x)
+{
+    UNFT_REQUIRE_BYTE_TYPE(B);
+    uint64_t v = htole64_internal(x);
+    std::memcpy(ptr, &v, sizeof(v));
+}
+
+// ----------------------------
+// Big-endian readers
+// ----------------------------
+template <typename B>
+inline uint16_t ReadBE16(const B* ptr)
+{
+    UNFT_REQUIRE_BYTE_TYPE(B);
+    uint16_t x;
+    std::memcpy(&x, ptr, sizeof(x));
+    return be16toh_internal(x);
+}
+
+template <typename B>
+inline uint32_t ReadBE32(const B* ptr)
+{
+    UNFT_REQUIRE_BYTE_TYPE(B);
+    uint32_t x;
+    std::memcpy(&x, ptr, sizeof(x));
+    return be32toh_internal(x);
+}
+
+template <typename B>
+inline uint64_t ReadBE64(const B* ptr)
+{
+    UNFT_REQUIRE_BYTE_TYPE(B);
+    uint64_t x;
+    std::memcpy(&x, ptr, sizeof(x));
+    return be64toh_internal(x);
+}
+
+// ----------------------------
+// Big-endian writers
+// ----------------------------
+template <typename B>
+inline void WriteBE16(B* ptr, uint16_t x)
+{
+    UNFT_REQUIRE_BYTE_TYPE(B);
+    uint16_t v = htobe16_internal(x);
+    std::memcpy(ptr, &v, sizeof(v));
+}
+
+template <typename B>
+inline void WriteBE32(B* ptr, uint32_t x)
+{
+    UNFT_REQUIRE_BYTE_TYPE(B);
+    uint32_t v = htobe32_internal(x);
+    std::memcpy(ptr, &v, sizeof(v));
+}
+
+template <typename B>
+inline void WriteBE64(B* ptr, uint64_t x)
+{
+    UNFT_REQUIRE_BYTE_TYPE(B);
+    uint64_t v = htobe64_internal(x);
+    std::memcpy(ptr, &v, sizeof(v));
+}
+
+#undef UNFT_REQUIRE_BYTE_TYPE
+
+#endif // UNFTCOIN_CRYPTO_COMMON_H

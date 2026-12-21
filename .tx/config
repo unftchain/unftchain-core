@@ -1,0 +1,7 @@
+[main]
+host = https://www.transifex.com
+
+[o:unftcoin:p:unftcoin:r:qt-translation-029x]
+file_filter = src/qt/locale/unftcoin_<lang>.xlf
+source_file = src/qt/locale/unftcoin_en.xlf
+source_lang = en
