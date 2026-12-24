@@ -3090,9 +3090,9 @@ bool Chainstate::ConnectBlock(const CBlock& block, BlockValidationState& state, 
             CAmount poreReward = (totalReward * 50) / 1000;
             CAmount burnReward = totalReward - (minerReward + storageReward + poreReward);
 
-            const CScript storage_script = GetScriptForDestination(DecodeDestination(consensus.scriptStorageNodePool));
-            const CScript pore_script = GetScriptForDestination(DecodeDestination(consensus.scriptPoRePool));
-            const CScript burn_script = GetScriptForDestination(DecodeDestination(consensus.scriptBurn));
+            const CScript storage_script = GetScriptForDestination(DecodeDestination(consensus.StoragePoolAddressForHeight(pindex->nHeight)));
+            const CScript pore_script = GetScriptForDestination(DecodeDestination(consensus.PoRePoolAddressForHeight(pindex->nHeight)));
+            const CScript burn_script = GetScriptForDestination(DecodeDestination(consensus.BurnAddressForHeight(pindex->nHeight)));
 
             std::vector<const CTxOut*> spendable;
             spendable.reserve(cb.vout.size());

@@ -316,8 +316,13 @@ public:
 
         //--- Coinbase reward policy ---
         consensus.scriptStorageNodePool = "ut1q7slf8dsh6xljas4khw8p3hfugx0a5s2lm4e0e6";
-        consensus.scriptPoRePool = "ut1qvrpxkfrteprvudd0eu9puad2eqerucctjdakwr";
-        consensus.scriptBurn = "ut1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6y9e7t";
+        consensus.scriptPoRePool = "ut1qvrpxkfrteprvudd0eu9puad2eqerucctjdakwr"; // Historical Testnet4 PoRe destination.
+        consensus.scriptStorageNodePoolV2 = "ut1q0rrrc64jw9p40fn73l5ydc37f6ghkqh70fru3sqn8x82axv9ne3qwk2lp2";
+        consensus.scriptPoRePoolV2 = "ut1q4n9mfcunsy5gq4zxzg5fws8ntcv0fs5u8cguycngfd8cuz7kukhqqkv5uc";
+        consensus.nRewardPoolsV2Height = 17878;
+        consensus.scriptBurn = "ut1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6y9e7t"; // Historical Testnet4 script: preserve before activation.
+        consensus.scriptBurnV2 = "ut1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqxl9d7v";
+        consensus.nBurnV2Height = 17853;
         consensus.scriptInitialSupplyTreasury = "ut1qvam8gkehz6jkvctszq4ys5lm5qg5c35zhz4wzu";
         consensus.nInitialSupply = 5050000 * COIN;
         consensus.nInitialSupplyHeight = 1;

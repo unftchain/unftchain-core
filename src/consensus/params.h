@@ -82,7 +82,26 @@ struct Params {
     // =====================================================
     std::string scriptStorageNodePool;
     std::string scriptPoRePool;
+    std::string scriptStorageNodePoolV2;
+    std::string scriptPoRePoolV2;
+    int nRewardPoolsV2Height{-1};
+    // Preserve historical reward destinations before the Testnet4 migration.
+    const std::string& StoragePoolAddressForHeight(int height) const
+    {
+        return nRewardPoolsV2Height >= 0 && height >= nRewardPoolsV2Height ? scriptStorageNodePoolV2 : scriptStorageNodePool;
+    }
+    const std::string& PoRePoolAddressForHeight(int height) const
+    {
+        return nRewardPoolsV2Height >= 0 && height >= nRewardPoolsV2Height ? scriptPoRePoolV2 : scriptPoRePool;
+    }
     std::string scriptBurn;
+    std::string scriptBurnV2;
+    int nBurnV2Height{-1};
+    // Preserve the historical payout script until the Testnet4 activation height.
+    const std::string& BurnAddressForHeight(int height) const
+    {
+        return nBurnV2Height >= 0 && height >= nBurnV2Height ? scriptBurnV2 : scriptBurn;
+    }
     std::string scriptInitialSupplyTreasury;
     CAmount nInitialSupply{0};
     int nInitialSupplyHeight{-1};
